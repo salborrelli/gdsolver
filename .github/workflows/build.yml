@@ -1,5 +1,5 @@
 # Compiles the Mac (Apple silicon) package with geode-sdk/build-geode-mod and keeps it as an artifact of the run. It only shows that the source compiles
-# on a clean machine: what the mod does needs Geometry Dash itself, so a release carries a package that was tested in the game, attached by hand.
+# on a clean machine: what the mod does needs Geometry Dash itself. A release carries this workflow's package, tested in the game and attached by hand.
 # Upstream's workflow (Windows and Android) is in https://github.com/gdsolver/gdsolver.
 name: Build (Mac)
 

@@ -54,7 +54,7 @@ There are no keys that let you do what the game does not allow: no warp, no
 noclip, no forced gamemode, no infinite jump. The overlay is for watching a run,
 not for changing one.
 
-The Mac version has no in-game update: new versions are on the page linked at the end.
+The Mac version never downloads or installs anything by itself.
 
 ## What it can solve
 

@@ -1,7 +1,7 @@
 # macOS (Apple silicon)
 
 An unofficial port of [gdsolver](https://github.com/gdsolver/gdsolver) v0.10.0, under its own mod ID (`gdsolver-mac.solver`), as upstream asked of a Mac
-fork. MIT, as upstream. Report its problems here, not upstream.
+fork ([its permission](UPSTREAM_PERMISSION.md)). MIT, as upstream. Report its problems here, not upstream.
 
 Built for **Geometry Dash 2.209 for macOS, arm64, Steam build 26002420** (Geode calls it 2.2091) and **Geode 6.0.0 or newer**. Apple silicon only: the raw
 addresses were read from the arm64 half of the executable. On any other build of the game the mod stays off and says so (`exe_guard.hpp`, by LC_UUID).
@@ -14,7 +14,7 @@ addresses were read from the arm64 half of the executable. On any other build of
 - `mac_typeinfo.cpp`: type records of nine trigger classes that the bindings cannot emit.
 - `hooks_system.cpp`: `GameStatsManager::storeUserCoin` is hooked by address; the two focus hooks are on, so a solve goes on in the background.
 - `hooks_player.cpp`: `postCollision` is not hooked (no address). It only bracketed two cfg traces.
-- `updater.cpp`: no update check. Upstream's releases hold no Mac binary.
+- `updater.cpp`: the self-updater is not compiled on the Mac, and its settings and menu button are gone. The port sends and downloads nothing.
 - `hooks_system.cpp`: `PlatformToolbox::reportAchievementWithID` is held too, a second block in front of Steam's achievements.
 - `gd_compat.hpp`: cfg `quitwhendone` ends the process with `_exit`; the game's own exit did not end it inside a level.
 - `qolmod_compat.hpp`: seven of QOLMod's hooks are off while the bot plays (below).

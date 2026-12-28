@@ -1,3 +1,8 @@
+# v0.10.1 (Mac)
+
+ * The original's self-updater is no longer in the Mac build at all: its code, its settings and its menu button are gone. (It was already switched off.)
+ * Safer handling of files the mod cannot read or remove.
+
 # v0.10.0 (Mac)
 
  * First Mac release, for Apple silicon and GD 2.209 (Steam), made from gdsolver v0.10.0. The in-game update described below is not in it, and the

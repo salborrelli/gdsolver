@@ -1013,7 +1013,7 @@ inline std::string xtrackArg(long long t0) {
     std::filesystem::rename(tmp, path, ec);
     if (ec) {
         std::filesystem::remove(tmp, ec);
-        return std::filesystem::exists(path) ? path : "";
+        return std::filesystem::exists(path, ec) ? path : "";
     }
     return path;
 }
@@ -1047,7 +1047,7 @@ inline std::string camtrackArg() {
     std::filesystem::rename(tmp, path, ec);
     if (ec) {
         std::filesystem::remove(tmp, ec);
-        return std::filesystem::exists(path) ? path : "";
+        return std::filesystem::exists(path, ec) ? path : "";
     }
     return path;
 }
@@ -8369,10 +8369,10 @@ inline void start(GJBaseGameLayer* l) {
         // to this one as its own. Within a session the reuse is wanted; a new run starts without any.
         {
             std::error_code ec;
-            try {
-                for (const auto& e : std::filesystem::directory_iterator(DATA_DIR, ec))
-                    if (e.path().filename().string().rfind("dp_camtrack_", 0) == 0) std::filesystem::remove(e.path(), ec);
-            } catch (const std::exception&) {}
+            std::vector<std::filesystem::path> old;
+            for (std::filesystem::directory_iterator it(DATA_DIR, ec), end; !ec && it != end; it.increment(ec))
+                if (it->path().filename().string().rfind("dp_camtrack_", 0) == 0) old.push_back(it->path());
+            for (const auto& p : old) std::filesystem::remove(p, ec);
         }
         // areavar.txt is written only under cfg areavar=1, and the shadow takes one over the values it computes: a run without the key removes what an earlier one left.
         if (!g_cfg.areaVar) {
@@ -8453,13 +8453,15 @@ inline void start(GJBaseGameLayer* l) {
     // (A carried run keeps them: it is the same run, and its rounds go on counting.)
     if (!carry) {
         std::error_code ec;
-        for (const auto& e : std::filesystem::directory_iterator(DATA_DIR, ec)) {
-            const std::string n = e.path().filename().string();
+        std::vector<std::filesystem::path> old;
+        for (std::filesystem::directory_iterator it(DATA_DIR, ec), end; !ec && it != end; it.increment(ec)) {
+            const std::string n = it->path().filename().string();
             if (n.rfind("dp_died_it", 0) == 0 || n.rfind("dp_tail_it", 0) == 0
                 || n.rfind("dp_band_it", 0) == 0 || n.rfind("dp_groups_it", 0) == 0
                 || n.rfind("dp_fixin_", 0) == 0 || n.rfind("dp_attempt_it", 0) == 0)
-                std::filesystem::remove(e.path(), ec);
+                old.push_back(it->path());
         }
+        for (const auto& p : old) std::filesystem::remove(p, ec);
     }
     {
         std::error_code ec;

@@ -1,4 +1,71 @@
 // Self-update from the GitHub releases: see updater.hpp.
+#include <Geode/platform/platform.hpp>
+
+#if defined(GEODE_IS_MACOS)
+// The Mac port never checks for, downloads or installs anything: new versions come from Geode or are installed by hand.
+// Only the name of the build in use is worked out here, for the menu's corner and the overlay.
+#include <CommonCrypto/CommonDigest.h>
+#include <Geode/Geode.hpp>
+
+#include <atomic>
+#include <cstdio>
+#include <fstream>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "mod/updater.hpp"
+
+using namespace geode::prelude;
+
+namespace p1::updater {
+namespace {
+std::atomic<bool> g_idReady{false};
+std::string g_id;   // the first 8 hex digits of the file's SHA-256 (written before g_idReady)
+}  // namespace
+
+void startHash() {
+    static bool s_started = false;
+    if (s_started) return;
+    s_started = true;
+    std::thread([path = Mod::get()->getPackagePath(), ver = Mod::get()->getVersion().toVString()] {
+        std::ifstream f(path.string(), std::ios::binary);
+        if (!f) { log::info("build: {} (the file in use could not be read for its hash)", ver); return; }
+        CC_SHA256_CTX ctx;
+        CC_SHA256_Init(&ctx);
+        std::vector<char> buf(1 << 16);
+        while (f.read(buf.data(), (std::streamsize)buf.size()) || f.gcount() > 0) CC_SHA256_Update(&ctx, buf.data(), (CC_LONG)f.gcount());
+        unsigned char d[CC_SHA256_DIGEST_LENGTH];
+        CC_SHA256_Final(d, &ctx);
+        std::string h;
+        for (unsigned char b : d) { char x[3]; std::snprintf(x, sizeof x, "%02x", b); h += x; }
+        g_id = h.substr(0, 8);
+        g_idReady = true;
+        log::info("build: {} sha256 {}", ver, h);
+    }).detach();
+}
+std::string buildId() { return g_idReady.load() ? g_id : std::string(); }
+std::string selfTag() {
+    std::string s = Mod::get()->getVersion().toVString();
+    return g_idReady.load() ? s + ", " + g_id : s;
+}
+std::string hudVersion() {
+    std::string s = Mod::get()->getVersion().toVString();
+    return g_idReady.load() ? s + " (" + g_id + ")" : s;
+}
+State state() { return State::Idle; }
+std::string latestVersion() { return {}; }
+std::string availableText() { return {}; }
+std::string message() { return {}; }
+void checkOnce() { startHash(); }
+void checkNow() {}
+bool canInstall() { return false; }
+void startInstall() {}
+void restartGame() {}
+
+}  // namespace p1::updater
+
+#else
 #include <Geode/Geode.hpp>
 #include <Geode/loader/Dirs.hpp>
 #include <Geode/loader/ModMetadata.hpp>
@@ -286,9 +353,6 @@ void finishInstall(const std::filesystem::path& tmp, const std::string& shaText)
 #elif defined(GEODE_IS_WINDOWS)
     const char* kPlatformName = "Windows";
     const std::string binName = Mod::get()->getID() + ".dll";
-#elif defined(GEODE_IS_MACOS)
-    const char* kPlatformName = "macOS";
-    const std::string binName = Mod::get()->getID() + ".dylib";
 #else
     const char* kPlatformName = "this platform";
     const std::string binName;
@@ -336,10 +400,6 @@ std::string availableText() {
 
 namespace {
 void startCheck() {
-#if defined(GEODE_IS_MACOS)
-    // The releases this check reads are upstream's Windows + Android packages, under another mod ID: none of them can replace this port.
-    if (g_urlOverride.empty()) { endCheck(State::Idle, "the Mac port has no in-game updates"); return; }
-#endif
     g_state = State::Checking;
     g_message.clear();
     g_latest.clear();
@@ -442,3 +502,5 @@ void restartGame() {
 }
 
 }  // namespace p1::updater
+
+#endif

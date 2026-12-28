@@ -790,6 +790,7 @@ protected:
         m_updBtn = CCMenuItemSpriteExtra::create(m_updSpr, this, menu_selector(Popup::onUpdate));
         m_updBtn->setID("update-button"_spr);
         ui::addChildAtPosition(m_buttonMenu, m_updBtn, Anchor::BottomLeft, ccp(46.f, 30.f));
+#if !defined(GEODE_IS_MACOS)   // the Mac port has nothing to check (updater.cpp)
         CCSprite* ic = CCSprite::createWithSpriteFrameName("GJ_updateBtn_001.png");
         if (!ic) ic = CCSprite::createWithSpriteFrameName("GJ_replayBtn_001.png");
         if (ic) {
@@ -798,6 +799,7 @@ protected:
             m_chkBtn->setID("check-update-button"_spr);
             ui::addChildAtPosition(m_buttonMenu, m_chkBtn, Anchor::TopRight, ccp(-44.f, -16.f));   // the gear is at (-16, -16)
         }
+#endif
         this->schedule(schedule_selector(Popup::tickUpdate), .25f);
         tickUpdate(0.f);
     }

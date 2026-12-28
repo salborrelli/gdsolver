@@ -5,7 +5,7 @@
 	},
 	"id": "gdsolver-mac.solver",
 	"name": "GD Solver (Mac)",
-	"version": "v0.10.0",
+	"version": "v0.10.1",
 	"developers": ["salborrelli", "gdsolver"],
 	"description": "Unofficial Mac port of gdsolver: automatically finds an input sequence that clears a level, with the game itself as the verifier.",
 	"tags": ["gameplay", "utility", "offline", "cheat"],
@@ -58,27 +58,6 @@
 			"name": "Fixed replay step",
 			"description": "On: a Replay is advanced in fixed steps of 1/60 s, so it no longer depends on the length of the frames; on a monitor faster than 60 Hz the motion looks like 60 fps. Off (default): the replay runs on the game's own frame time, as it does without the mod.",
 			"default": false
-		},
-		"check-updates": {
-			"type": "bool",
-			"name": "Check for updates",
-			"description": "On (default): when the game starts, ask GitHub once whether a newer release exists; the play menu then offers an Update button. Nothing is downloaded or replaced without pressing it. Off: nothing is sent.",
-			"default": true,
-			"platforms": ["win", "android"]
-		},
-		"test-channel": {
-			"type": "bool",
-			"name": "Receive test builds",
-			"description": "Off (default): updates come from the latest full release only. On: the update check reads the project's fixed test pre-release instead, and offers its file whenever it differs from the one in use. For people trying a build before it is released.",
-			"default": false,
-			"platforms": ["win", "android"]
-		},
-		"update-flip": {
-			"type": "bool",
-			"name": "Update installed (leave as is)",
-			"description": "Flipped by the updater after it has put a new version in place, so that Geode shows its own restart notice. There is nothing to set here.",
-			"default": false,
-			"requires-restart": true
 		},
 		"key-overlay": {
 			"type": "keybind",

@@ -20,7 +20,8 @@
 #include <string>
 
 #ifndef GDSOLVER_EXE_GUARD
-#if GEODE_COMP_GD_VERSION >= 22090 && defined(GEODE_IS_WINDOWS)
+#if GEODE_COMP_GD_VERSION >= 22090 && (defined(GEODE_IS_WINDOWS) || defined(GEODE_IS_ARM_MAC))
+// macOS: the identity is the LC_UUID of the game's own Mach-O image, and the guard always applies (kMacUuid, exe_guard.cpp): the globals in gd_offsets.hpp are raw addresses.
 #define GDSOLVER_EXE_GUARD 1
 #else
 #define GDSOLVER_EXE_GUARD 0
@@ -46,6 +47,11 @@ inline constexpr Build kBuilds[] = {
 inline constexpr Build kBuilds[] = {
     {0x6ace3633u, 0x6acbff38u, 0x6acbefc5u, "2.209, Steam build 25909607 (exe 524265B3, 2026-10-13)"},
 };
+#endif
+
+#if defined(GEODE_IS_ARM_MAC)
+inline constexpr std::uint8_t kMacUuid[16] = {0x29, 0x06, 0xA3, 0x9D, 0x2B, 0x5E, 0x39, 0x3C, 0xAB, 0xD8, 0x3C, 0x08, 0xF2, 0x54, 0x74, 0x55};
+inline constexpr const char* kMacName = "2.209 for macOS arm64, Steam build 26002420";
 #endif
 
 struct Verdict {

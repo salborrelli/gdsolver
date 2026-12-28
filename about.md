@@ -1,4 +1,7 @@
-# GD Solver
+# GD Solver (Mac)
+
+An unofficial Mac port of [gdsolver](https://github.com/gdsolver/gdsolver), for Apple silicon. Problems with it belong
+[here](https://github.com/salborrelli/gdsolver/issues), not with the original project.
 
 Give it a level and it looks for an input sequence that clears it, by playing
 the level inside your own copy of the game.
@@ -44,18 +47,14 @@ While a level is on screen there is an overlay down the top-left: which round
 the solve is on, how far the best plan has reached, and how much of the current
 search is left. `F1` hides it, `F2` pauses, `F5` turns rendering back on, `F6`
 draws hitboxes, `F10` draws the iteration map, and the arrow keys seek. While a
-solve runs with the screen dark, the replay panel (`Tab`) plays the game's own
+solve runs with the screen dark, the replay panel (`G`) plays the game's own
 record of the deepest attempt it has verified, in the free area to the right.
 
 There are no keys that let you do what the game does not allow: no warp, no
 noclip, no forced gamemode, no infinite jump. The overlay is for watching a run,
 not for changing one.
 
-Since v0.10.0 the mod can update itself, on Windows and on Android: a small refresh icon beside the settings gear checks for a newer
-release, and **Update** installs it only after its SHA-256, mod id and platform check out; nothing is downloaded or replaced
-without that press (setting *Check for updates*; off sends nothing). A black loading screen with a spinner stands over the game
-while it replaces a level or runs a section search, and Escape (Back on Android) during a section search opens the pause menu at the
-next layer boundary. v0.9.0 and earlier have no in-game update, so they install this release by hand.
+The Mac version has no in-game update: new versions are on the page linked at the end.
 
 ## What it can solve
 
@@ -78,9 +77,9 @@ the section solver searches the game itself, and a plan the game clears is a
 solution however it was found. Platformer levels are refused: the search has no
 steering input to choose.
 
-This version is for GD 2.2091 with Geode 6.0.0 or newer. On Windows it is for the Steam
-executable it was built for: on another one it stays off and says so on screen. The package
-also holds an experimental Android build (android64). The results and solutions published here were measured on Windows (GD 2.2091, Geode 6.0.0) in a 2560x1440 (16:9) window. At another resolution or texture quality, or on another platform (Android included), the same level can be solved differently and take a different time. See docs/ANDROID.md.
+This version is for GD 2.209 (2.2091) from Steam on Apple silicon, with Geode 6.0.0 or newer; on another build of the game it
+stays off and says so on screen. On the Mac, the 22 official levels have been solved without coins. The other results above are
+the original project's, measured on Windows; on another platform the same level can be solved differently and take a different time.
 
 ## Nothing is recorded while it drives
 
@@ -101,6 +100,8 @@ Replays driven by the mod are marked as bot input.
 
 ## Source
 
-Fully open source, MIT licensed, with the measurements and the architecture
-written up alongside it:
+Fully open source, MIT licensed. The Mac port:
+[github.com/salborrelli/gdsolver](https://github.com/salborrelli/gdsolver)
+
+The original, with the measurements and the architecture written up alongside it:
 [github.com/gdsolver/gdsolver](https://github.com/gdsolver/gdsolver)

@@ -129,7 +129,7 @@ inline void fillKeysHud(geode::Label* lbl) {
                          : !g_paused      ? ""
                          : solvingNow()   ? "  [HELD - SEARCHING]"
                                           : "  [PAUSED]";
-#ifndef GEODE_IS_WINDOWS
+#if !defined(GEODE_IS_WINDOWS) && !defined(GEODE_IS_MACOS)
     // No keyboard: the buttons carry their own names (touch_controls.hpp), so what is left to say
     // is the state they act on -- the speed, whether time is stopped, and what the arrows do now.
     {
@@ -462,7 +462,7 @@ inline void updateOverlays(cocos2d::CCNode* gameLayer) {
     //     it (the elapsed time ends the first line, the render state the keys line). Off, or outside a solve, it hides
     //     what it made and does nothing else.
     replaypanel::update(parent, show, {BADGE_TAG, ASSIST_TAG, TAKEOVER_TAG, HUD_TAG, KEYS_TAG});
-#ifndef GEODE_IS_WINDOWS
+#if !defined(GEODE_IS_WINDOWS) && !defined(GEODE_IS_MACOS)
     // 5. the buttons standing in for the keys. Not hidden by the TEXT button (it would hide
     //    itself), only folded by their own top button.
     touchpad::update(parent);

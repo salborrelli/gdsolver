@@ -286,6 +286,9 @@ void finishInstall(const std::filesystem::path& tmp, const std::string& shaText)
 #elif defined(GEODE_IS_WINDOWS)
     const char* kPlatformName = "Windows";
     const std::string binName = Mod::get()->getID() + ".dll";
+#elif defined(GEODE_IS_MACOS)
+    const char* kPlatformName = "macOS";
+    const std::string binName = Mod::get()->getID() + ".dylib";
 #else
     const char* kPlatformName = "this platform";
     const std::string binName;
@@ -333,6 +336,10 @@ std::string availableText() {
 
 namespace {
 void startCheck() {
+#if defined(GEODE_IS_MACOS)
+    // The releases this check reads are upstream's Windows + Android packages, under another mod ID: none of them can replace this port.
+    if (g_urlOverride.empty()) { endCheck(State::Idle, "the Mac port has no in-game updates"); return; }
+#endif
     g_state = State::Checking;
     g_message.clear();
     g_latest.clear();

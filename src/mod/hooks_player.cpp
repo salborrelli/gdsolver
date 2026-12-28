@@ -402,6 +402,7 @@ class $modify(PlayerObject) {
         writeResult(b);
     }
 
+#if !defined(GEODE_IS_ARM_MAC)   // macOS: the bindings have no m1 address for postCollision; this hook only brackets the cfg traces (sticktrace, postcol)
     void postCollision(float dt, bool betweenSteps) {
         auto* l = GJBaseGameLayer::get();
         const bool isP1 = l && this == l->m_player1;
@@ -410,6 +411,7 @@ class $modify(PlayerObject) {
         if (isP1) { g_inPostCollP1 = false; stickLine("post-out"); }
         postColRow(this, l, dt, betweenSteps);
     }
+#endif
 
     // cfg standtrace=1: the body's actual position at the end of the spider search.
     // GD Win 2.2091 PlayerObject::bumpPlayer calls the internal directly (0x4fdb6d -> 0x4f25f0),

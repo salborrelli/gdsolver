@@ -199,7 +199,11 @@ inline void hushVolumes() {
     auto* fe = FMODAudioEngine::sharedEngine();
     if (!fe) return;
     if (g_savedMusicVol < 0.f) g_savedMusicVol = fe->getBackgroundMusicVolume();
+#if defined(GEODE_IS_ARM_MAC)
+    if (g_savedSfxVol < 0.f) g_savedSfxVol = fe->m_sfxVolume;   // the getter is inlined in the arm64 game and has no address
+#else
     if (g_savedSfxVol < 0.f) g_savedSfxVol = fe->getEffectsVolume();
+#endif
     fe->setBackgroundMusicVolume(0.f);
     fe->setEffectsVolume(0.f);
 }

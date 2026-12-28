@@ -1,21 +1,23 @@
 {
 	"geode": "6.0.0",
 	"gd": {
-		"win": "2.2091",
-		"android": "2.2091"
+		"mac": "2.2091"
 	},
-	"id": "gdsolver.solver",
-	"name": "GD Solver",
+	"id": "gdsolver-mac.solver",
+	"name": "GD Solver (Mac)",
 	"version": "v0.10.0",
-	"developers": ["gdsolver"],
-	"description": "Automatically finds an input sequence that clears a level, with the game itself as the verifier.",
+	"developers": ["salborrelli", "gdsolver"],
+	"description": "Unofficial Mac port of gdsolver: automatically finds an input sequence that clears a level, with the game itself as the verifier.",
 	"tags": ["gameplay", "utility", "offline", "cheat"],
 	"links": {
-		"source": "https://github.com/gdsolver/gdsolver"
+		"source": "https://github.com/salborrelli/gdsolver"
 	},
 	"issues": {
-		"info": "Report problems on the GitHub issue tracker.",
-		"url": "https://github.com/gdsolver/gdsolver/issues"
+		"info": "Report problems with the Mac port here, not to the original project.",
+		"url": "https://github.com/salborrelli/gdsolver/issues"
+	},
+	"resources": {
+		"files": ["LICENSE", "docs/THIRD_PARTY_LICENSES.txt"]
 	},
 	"settings": {
 		"play-menu": {
@@ -61,13 +63,15 @@
 			"type": "bool",
 			"name": "Check for updates",
 			"description": "On (default): when the game starts, ask GitHub once whether a newer release exists; the play menu then offers an Update button. Nothing is downloaded or replaced without pressing it. Off: nothing is sent.",
-			"default": true
+			"default": true,
+			"platforms": ["win", "android"]
 		},
 		"test-channel": {
 			"type": "bool",
 			"name": "Receive test builds",
 			"description": "Off (default): updates come from the latest full release only. On: the update check reads the project's fixed test pre-release instead, and offers its file whenever it differs from the one in use. For people trying a build before it is released.",
-			"default": false
+			"default": false,
+			"platforms": ["win", "android"]
 		},
 		"update-flip": {
 			"type": "bool",
@@ -165,7 +169,7 @@
 			"type": "keybind",
 			"name": "The replay panel",
 			"description": "Shows GD's own record of the deepest verified attempt in the free corner of the screen, on and off.",
-			"default": "Tab"
+			"default": "G"
 		},
 		"key-veto": {
 			"type": "keybind",

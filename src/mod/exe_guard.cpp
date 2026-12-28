@@ -8,7 +8,29 @@
 #include "mod/ui_toast.hpp"
 #endif
 
+#if defined(GEODE_IS_ARM_MAC)
+#include <cstring>
+#include <mach-o/loader.h>
+#endif
+
 namespace gdsolver::exeguard {
+
+#if defined(GEODE_IS_ARM_MAC)
+namespace {
+// Is the image at the game's base the one the addresses were read from?
+bool macImageOk() {
+    const auto* h = reinterpret_cast<const mach_header_64*>(geode::base::get());
+    if (!h || h->magic != MH_MAGIC_64) return false;
+    const auto* p = reinterpret_cast<const std::uint8_t*>(h + 1);
+    for (std::uint32_t i = 0; i < h->ncmds; ++i) {
+        const auto* c = reinterpret_cast<const load_command*>(p);
+        if (c->cmd == LC_UUID) return std::memcmp(reinterpret_cast<const uuid_command*>(c)->uuid, kMacUuid, 16) == 0;
+        p += c->cmdsize;
+    }
+    return false;
+}
+}  // namespace
+#endif
 
 #ifdef GEODE_IS_WINDOWS
 namespace {
@@ -37,6 +59,9 @@ const Verdict& verdict() {
                 return b.exe == r.exe && b.cocos == r.cocos && b.extensions == r.extensions;
             });
         }
+#elif GDSOLVER_EXE_GUARD && defined(GEODE_IS_ARM_MAC)
+        r.guarded = true;
+        r.match = macImageOk();
 #endif
         return r;
     }();
@@ -44,18 +69,26 @@ const Verdict& verdict() {
 }
 
 std::string message() {
+#if defined(GEODE_IS_ARM_MAC)
+    return std::string("gdsolver: this Geometry Dash build is not the one this mod was built for (") + kMacName + "); the mod is not loaded";
+#else
     const Verdict& v = verdict();
     char b[400];
     std::snprintf(b, sizeof(b),
                   "gdsolver: this Geometry Dash build (GD v%u, libcocos2d %08x, libExtensions %08x) is not the one this mod was built for (%s); the mod is not loaded",
                   v.exe, v.cocos, v.extensions, kBuilds[0].name);
     return b;
+#endif
 }
 
 std::string notice() {
+#if defined(GEODE_IS_ARM_MAC)
+    return "gdsolver is not loaded: this Geometry Dash build is not the one this mod was built for";
+#else
     char b[160];
     std::snprintf(b, sizeof(b), "gdsolver is not loaded: this Geometry Dash build (GD v%u) is not the one this mod was built for", verdict().exe);
     return b;
+#endif
 }
 
 }  // namespace gdsolver::exeguard

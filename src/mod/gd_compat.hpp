@@ -3,6 +3,9 @@
 #include <Geode/Geode.hpp>
 
 #include <string>
+#if defined(GEODE_IS_ARM_MAC)
+#include <unistd.h>
+#endif
 
 #if GEODE_COMP_GD_VERSION >= 22090 && defined(GEODE_IS_WINDOWS)
 #include <Windows.h>   // TerminateProcess (exitGame)
@@ -48,6 +51,8 @@ inline std::string rawLevelString(std::string s) {
 inline void exitGame() {
 #if GEODE_COMP_GD_VERSION >= 22090 && defined(GEODE_IS_WINDOWS)
     ::TerminateProcess(::GetCurrentProcess(), 0);
+#elif defined(GEODE_IS_ARM_MAC)
+    ::_exit(0);   // Geode refuses its own exit inside a level on macOS (loader/src/platform/mac/util.mm), and a session ends inside one
 #else
     geode::utils::game::exit(false);
 #endif

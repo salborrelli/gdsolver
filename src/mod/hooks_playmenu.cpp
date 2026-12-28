@@ -14,7 +14,9 @@
 #include "mod/ui_popup.hpp"   // the layout helpers, and on 2.209 the popup base and the scroll window: see that file
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 #include <cstddef>
+#include <thread>
 #include <string_view>
 
 using namespace p1;
@@ -1175,6 +1177,7 @@ class $modify(PlayMenuLevelInfoLayer, LevelInfoLayer) {
 
 // The main-level wheel. The page past the last level (id -1) and the tower's (-2) are not
 // levels; a level still locked behind secret coins gets the game's own "Locked" alert.
+// macOS: needs bindings newer than d14587b, whose m1 address for LevelPage::onPlay is another function (docs/MACOS.md).
 class $modify(PlayMenuLevelPage, LevelPage) {
     GDSOLVER_HOOK_GUARD()
     void onPlay(CCObject* sender) {
@@ -1455,6 +1458,57 @@ inline void run(int stars, bool zero27d) {
 }  // namespace infoplay
 #endif
 
+#if defined(GEODE_IS_ARM_MAC)
+// Diagnostic, cfg `uishow=button:page|info|edit`: the game's own level screen is opened (cfg level, a main level's objects) and its real play button
+// activated, so the press takes the way a click does, handler and hook included. The result lines say whether the menu came up; with cfg `uimode`
+// 1 or 2 its Start is then pressed in that mode.
+namespace buttontest {
+template <class F>
+void walk(CCNode* n, F&& f) {
+    if (!n) return;
+    f(n);
+    if (auto* kids = n->getChildren()) for (auto* c : CCArrayExt<CCNode*>(kids)) walk(c, f);
+}
+template <class F>
+void later(int ms, F f) {
+    std::thread([ms, f] { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); Loader::get()->queueInMainThread(f); }).detach();
+}
+inline void run(const std::string& what) {
+    const int id = (int)g_cfg.levelId;
+    CCScene* scene = nullptr;
+    if (what == "page") scene = LevelSelectLayer::scene(id - 1);
+    else {
+        auto* level = GJGameLevel::create();
+        level->m_levelName = "preview";
+        level->m_levelID = id;
+        level->m_levelType = what == "edit" ? GJLevelType::Editor : GJLevelType::Saved;
+        level->m_levelString = std::string(LocalLevelManager::sharedState()->getMainLevelString(id));
+        scene = what == "edit" ? EditLevelLayer::scene(level) : LevelInfoLayer::scene(level, false);
+    }
+    CCDirector::sharedDirector()->replaceScene(scene);
+    later(3000, [what, id] {
+        CCMenuItemSpriteExtra* button = nullptr;
+        walk(CCDirector::sharedDirector()->getRunningScene(), [&](CCNode* n) {
+            auto* b = typeinfo_cast<CCMenuItemSpriteExtra*>(n);
+            CCNode* layer = nullptr;
+            const auto k = b ? playhold::kindOf(b, &layer) : playhold::Kind::None;
+            if (k == playhold::Kind::None) return;
+            if (k == playhold::Kind::Page && (!static_cast<LevelPage*>(layer)->m_level || static_cast<LevelPage*>(layer)->m_level->m_levelID.value() != id)) return;
+            button = b;
+        });
+        if (!button) { writeResult("button " + what + ": no play button found"); return; }
+        button->activate();
+        later(1000, [what] {
+            playmenu::Popup* menu = nullptr;
+            walk(CCDirector::sharedDirector()->getRunningScene(), [&](CCNode* n) { if (auto* p = typeinfo_cast<playmenu::Popup*>(n)) menu = p; });
+            writeResult("button " + what + ": the play menu is " + (menu ? "up" : "NOT up") + (PlayLayer::get() ? ", a level was started" : ""));
+            if (menu && g_uiMode > 0) menu->pressStart(g_uiMode);
+        });
+    });
+}
+}  // namespace buttontest
+#endif
+
 // Diagnostic, cfg `uishow=<kind>` (default none): one of the popups above over the main menu 3 s after it appears, so a layout can be looked at
 // (and photographed) without playing to it. info0 / info1 / info2 are Options' (i) texts; options is the Options popup with every choice moved off its
 // default; info3 is the Hold Play row's; menu is the Solve menu for cfg level (a main level) or levelfile (a custom one), also with Options moved off the defaults.
@@ -1481,6 +1535,9 @@ class $modify(PlayMenuPreview, MenuLayer) {
                           kind.size() >= 2 && kind.compare(kind.size() - 2, 2, ":z") == 0);
             return;
         }
+#endif
+#if defined(GEODE_IS_ARM_MAC)
+        if (kind.rfind("button:", 0) == 0) { buttontest::run(kind.substr(7)); return; }
 #endif
         if (kind == "info0") { playmenu::showInfo("Section search", playmenu::secSolveDetails()); return; }
         if (kind == "info1") { playmenu::showInfo("Avoid glitches", playmenu::glitchDetails()); return; }

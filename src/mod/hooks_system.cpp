@@ -243,7 +243,7 @@ class $modify(FMODAudioEngine) {
 // overwrites the start of pauseSound, which the game runs when the app goes to the background (SIGILL at pauseSound+4). A phone has no worker whose window loses the focus, so neither focus hook is installed there.
 class $modify(AppDelegate) {
     GDSOLVER_HOOK_GUARD()
-#ifdef GEODE_IS_WINDOWS
+#if defined(GEODE_IS_WINDOWS) || defined(GEODE_IS_ARM_MAC)   // macOS: both are full-size functions (m1 0x6494b0, 0x6493ac), safe to hook
     void applicationDidEnterBackground() {
         if (g_started && !g_sessionOver) {
             ++g_bgBlocked;
@@ -295,10 +295,12 @@ class $modify(GameStatsManager) {
         if (statBlockActive()) { ++g_blockedCoin; return; }
         GameStatsManager::storeSecretCoin(key);
     }
+#if !defined(GEODE_IS_ARM_MAC)   // macOS: hooked by address at the end of this file
     void storeUserCoin(char const* key) {
         if (statBlockActive()) { ++g_blockedCoin; return; }
         GameStatsManager::storeUserCoin(key);
     }
+#endif
     // storePendingUserCoin cannot be hooked because its binding is defined inline.
     // The real work is covered by the block on the storeUserCoin side (pending → store path)
 
@@ -324,3 +326,33 @@ class $modify(GameStatsManager) {
         GameStatsManager::checkCoinAchievement(level);
     }
 };
+
+#if defined(GEODE_IS_ARM_MAC)
+// The one door to Steam's achievements (m1 0x420f10; its two callers are AchievementManager's reporters), shut on the same gate as GameManager's above it: an
+// unlock on a Steam account cannot be taken back, so the port holds it here too.
+#include <Geode/modify/PlatformToolbox.hpp>
+class $modify(PlatformToolbox) {
+    GDSOLVER_HOOK_GUARD()
+    static void reportAchievementWithID(char const* key, int percent) {
+        if (statBlockActive()) { ++g_blockedAch; return; }
+        PlatformToolbox::reportAchievementWithID(key, percent);
+    }
+};
+
+// GameStatsManager::storeUserCoin has no m1 address in the bindings. It is the function between hasUserCoin (0x2f600) and storePendingUserCoin (0x2f7f4), the
+// order the Intel half of the same executable has: it writes m_verifiedUserCoins (+0x268, the dictionary hasUserCoin reads) through the call
+// storeSecretCoin ends in. The address is one build's, so the hook is made only on that build (exe_guard.hpp).
+namespace {
+constexpr std::uintptr_t kStoreUserCoinRva = 0x2f6f4;
+using StoreUserCoinFn = void (*)(GameStatsManager*, char const*);
+void storeUserCoinMac(GameStatsManager* self, char const* key) {
+    if (statBlockActive()) { ++g_blockedCoin; return; }
+    reinterpret_cast<StoreUserCoinFn>(geode::base::get() + kStoreUserCoinRva)(self, key);
+}
+}  // namespace
+$execute {
+    if (!gdsolver::exeguard::allowed()) return;
+    auto res = Mod::get()->hook(reinterpret_cast<void*>(geode::base::get() + kStoreUserCoinRva), &storeUserCoinMac, "GameStatsManager::storeUserCoin");
+    if (res.isErr()) log::error("record gate: hooking GameStatsManager::storeUserCoin failed: {}", res.unwrapErr());
+}
+#endif

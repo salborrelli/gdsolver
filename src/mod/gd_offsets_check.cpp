@@ -105,6 +105,23 @@ static_assert(sizeof(PlayLayer) == 0x3a38);
 static_assert(sizeof(GJEffectManager) == 0x678);
 #endif
 
+#if defined(GDSOLVER_MAC_ARM64)
+// macOS arm64 (2.2091, exe_guard.hpp kMacName): the number each class's own create() hands operator new, and fields read off the game's code.
+static_assert(sizeof(GJGameLevel) == 0x740);        // create m1 0x4955ec
+static_assert(sizeof(PlayerObject) == 0xbf0);       // 0x3658dc
+static_assert(sizeof(GameObject) == 0x548);         // 0x5a6958
+static_assert(sizeof(EffectGameObject) == 0x730);   // 0x159544
+static_assert(sizeof(EnterEffectObject) == 0x818);  // 0x12e990
+static_assert(sizeof(RingObject) == 0x738);         // 0x154e54
+static_assert(sizeof(CheckpointObject) == 0xfd0);   // 0x529604
+static_assert(sizeof(PlayLayer) == 0x3a38);         // 0x70f44
+static_assert(sizeof(GJEffectManager) == 0x678);    // 0x26732c
+static_assert(kPlayLayerEndLatch == 0x3798);        // PlayLayer::checkForEnd 0x7ec0c
+static_assert(kObjUniqueID == 0x394);               // GameObject::assignUniqueID 0x5a6c20
+static_assert(kLayerVarianceValues == 0x100c);      // GJBaseGameLayer::init 0xcdb18 (index 0x403 of floats)
+static_assert(offsetof(GJGameLevel, m_practiceAttempts) == 0x5fc);   // PlayLayer::resetLevel 0x82808
+#endif
+
 }  // namespace
 
 #if defined(__clang__)

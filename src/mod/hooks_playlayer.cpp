@@ -3,6 +3,7 @@
 #include "mod/tickrate_read.hpp"
 #include "mod/playlayer_helpers.hpp"
 #include "mod/window_guard.hpp"
+#include "mod/qolmod_compat.hpp"
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/EndLevelLayer.hpp>
 #include <Geode/modify/GameObject.hpp>
@@ -230,6 +231,7 @@ class $modify(PlayLayer) {
             reverseSyncForLevel(level);   // after the session reset: the menu's route sets what the cfg route's level entry sets
             attemptAutoForLevel(level);
         }
+        if (const std::string q = qolcompat::apply(g_started && !g_sessionOver); !q.empty()) { log::info("{}", q); writeResult(q); }   // before the layer is built
         // Sample the level's own record before it has run a tick, so the session-end line can
         // state whether anything was written into it (see progressDiff). A level a slice swap
         // brings in (level_slice.hpp) is not sampled: the record the line speaks for stays the
@@ -1743,7 +1745,7 @@ GameObject* sliceDropBuild(std::vector<std::string>& propValues, std::vector<voi
 }
 }  // namespace
 
-#ifdef GEODE_IS_WINDOWS
+#if defined(GEODE_IS_WINDOWS) || defined(GEODE_IS_ARM_MAC)
 class $modify(SliceUidObject, GameObject) {
     GDSOLVER_HOOK_GUARD()
     static GameObject* objectFromVector(std::vector<std::string>& propValues, std::vector<void*>& propIsPresent, GJBaseGameLayer* gameLayer, bool lowDetail) {

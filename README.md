@@ -1,3 +1,57 @@
+# gdsolver for Mac (unofficial)
+
+**[gdsolver](https://github.com/gdsolver/gdsolver) on Apple silicon Macs**: a Geode mod that solves Geometry Dash levels by itself, using the game to
+check every solution. The solver is the work of the gdsolver authors; this fork only makes it run on a Mac. Please
+[report Mac problems here](https://github.com/salborrelli/gdsolver/issues), not to the original project.
+
+**[Download the latest release](https://github.com/salborrelli/gdsolver/releases/latest)**
+
+## What you need
+
+- A Mac with Apple silicon (M1 or newer). Intel Macs are not supported.
+- Geometry Dash **2.209 from Steam**. The mod is made for one exact build of the game; on any other it stays off and says so. After a game update it
+  needs a new release.
+- [Geode](https://geode-sdk.org) **6.0.0 or newer**.
+
+## Install
+
+1. Quit Geometry Dash.
+2. In Steam, right-click Geometry Dash, then **Manage > Browse local files**.
+3. Right-click **Geometry Dash.app**, choose **Show Package Contents**, and open `Contents/geode/mods`.
+4. Put `gdsolver-mac.solver.geode` there and start the game from Steam.
+
+To update, replace the file the same way: the Mac version has no in-game update.
+
+## Use
+
+Press a level's play button, choose **Solve**, then **Start**. When it has found a solution it plays it back at normal speed; heavy levels can take
+minutes. **Replay** plays a stored solution. F2 pauses, F7 replays from the start, F9 leaves the level and G shows the replay panel (upstream's key for
+it is Tab, which opens QOLMod's menu). You may have to hold fn for the F keys.
+
+While the bot plays, your records, achievements, statistics and coins are not touched, and its replays are marked as bot input. Please keep it that way:
+this is a tool for research and for watching levels being solved, not for faking completions.
+
+## What has been tested
+
+On one Mac (M2, macOS 27.2, GD 2.209, Geode 6.2.0):
+
+- All 22 official levels were solved from scratch, with QOLMod 3.0.0-beta.7 installed, and no level record changed.
+- The play menu opens from the main levels, online level pages and your own created levels.
+
+**Not tested yet:** coins mode, custom levels, other Macs. Platformer levels are not supported, as in the original.
+
+With QOLMod, keep Show Trajectory and any hack that changes speed or physics off while solving.
+
+## About this port
+
+[docs/MACOS.md](docs/MACOS.md) says how the code differs and how to build it. MIT, like the original: see [LICENSE](LICENSE), and
+[the licences of the libraries in the package](docs/THIRD_PARTY_LICENSES.txt). Not affiliated with RobTop Games, Geode or the gdsolver authors.
+
+---
+
+> **Everything below is the original project's README.** It describes the Windows and Android version: its download, results and build steps are not
+> for the Mac.
+
 # gdsolver
 
 **An automatic TAS solver for Geometry Dash** (2.2091, Windows / Steam, on Geode 6). It

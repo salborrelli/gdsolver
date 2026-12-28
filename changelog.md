@@ -1,3 +1,8 @@
+# v0.10.0 (Mac)
+
+ * First Mac release, for Apple silicon and GD 2.209 (Steam), made from gdsolver v0.10.0. The in-game update described below is not in it, and the
+   replay panel's key is G, not Tab.
+
 # v0.10.0
 
  * **The mod can update itself, on Windows and on Android.** When the game starts it asks GitHub whether a newer release exists (setting *Check for updates*, on by default; off sends nothing). The play menu shows a small refresh

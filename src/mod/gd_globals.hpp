@@ -10,6 +10,18 @@
 #include <cstdint>
 
 // (inside namespace gdoff, from gd_offsets.hpp)
+#ifdef GDSOLVER_MAC_ARM64
+inline constexpr std::uintptr_t kSeedTriggerRva = 0xad19f0;   // GameToolbox::fast_srand (m1 0x44d2a0) stores it, fast_rand (0x44d2b8) steps it
+#else
 inline constexpr std::uintptr_t kSeedTriggerRva = GDOFF(0x6c2e90, GD209(0x906f68, 0x90bf68), 0x155aa88);
+#endif
+#ifdef GDSOLVER_MAC_ARM64
+inline constexpr std::uintptr_t kSeedVarIndexRva = 0xad2f80;   // GameObject::resetObject (m1 0x5a8100)
+#else
 inline constexpr std::uintptr_t kSeedVarIndexRva = GDOFF(0x6c2ee0, GD209(0x906fd8, 0x90bfd8), 0x155c680);
+#endif
+#ifdef GDSOLVER_MAC_ARM64
+inline constexpr std::uintptr_t kSeedVarTableRva = 0xace4e8;   // GJBaseGameLayer::init (m1 0xcd46c) fills m_varianceValues from it at 0xcdad4..0xcdb28
+#else
 inline constexpr std::uintptr_t kSeedVarTableRva = GDOFF(0x6c2ef8, GD209(0x906ff0, 0x90bff0), 0x155d2c0);
+#endif

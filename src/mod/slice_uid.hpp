@@ -18,7 +18,7 @@
 namespace p1 {
 namespace sliceuid {
 
-#if !defined(GEODE_IS_WINDOWS)
+#if defined(GEODE_IS_ANDROID)
 // android64 has no exe_guard: the library is checked by its code. The first words of GameObject::assignUniqueID, resetMID and objectFromVector of the
 // 2.2091 libcocos2dcpp.so (the one the offsets were measured on) must stand at their addresses, or the two globals are not touched and the hook is not made
 // (slicedrop stays off, the copy keeps its placeholders, one log line says why). The words are the instructions that load / store the counter, so a build
@@ -46,7 +46,7 @@ inline bool androidCodeOk() {
 // The counter, or null where this build does not know it.
 inline int* counter() {
     if (gdoff::kGlobalUidCounter == 0) return nullptr;
-#if defined(GEODE_IS_WINDOWS)
+#if defined(GEODE_IS_WINDOWS) || defined(GEODE_IS_ARM_MAC)
     if (!gdsolver::exeguard::allowed()) return nullptr;
 #else
     if (!androidCodeOk()) return nullptr;
@@ -57,7 +57,7 @@ inline int* counter() {
 // The seed commonSetup draws each object's number from (gd_offsets.hpp kGlobalObjSeed), or null. Same conditions as counter().
 inline std::uint32_t* seed() {
     if (gdoff::kGlobalObjSeed == 0) return nullptr;
-#if defined(GEODE_IS_WINDOWS)
+#if defined(GEODE_IS_WINDOWS) || defined(GEODE_IS_ARM_MAC)
     if (!gdsolver::exeguard::allowed()) return nullptr;
 #else
     if (!androidCodeOk()) return nullptr;

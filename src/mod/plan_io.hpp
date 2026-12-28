@@ -213,6 +213,8 @@ inline std::string currentPlatform() {
     return "windows";
 #elif defined(GEODE_IS_ANDROID)
     return "android";
+#elif defined(GEODE_IS_MACOS)
+    return "macos";
 #else
     return "other";
 #endif

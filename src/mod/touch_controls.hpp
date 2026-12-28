@@ -13,7 +13,7 @@
 // Icons are GD's own sprites; a frame the game has not loaded falls back to the text label.
 #include <Geode/platform/cplatform.h>
 
-#ifndef GEODE_IS_WINDOWS
+#if !defined(GEODE_IS_WINDOWS) && !defined(GEODE_IS_MACOS)
 
 namespace touchpad {
 

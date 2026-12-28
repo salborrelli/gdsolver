@@ -15,7 +15,7 @@ permissions:
 jobs:
   build:
     name: macOS arm64 (GD 2.2091, Geode 6)
-    runs-on: macos-latest
+    runs-on: macos-26-intel   # an Intel machine building for arm64: the arm64 ones were not available
     steps:
       - uses: actions/checkout@v7
 

@@ -52,7 +52,9 @@ inline void exitGame() {
 #if GEODE_COMP_GD_VERSION >= 22090 && defined(GEODE_IS_WINDOWS)
     ::TerminateProcess(::GetCurrentProcess(), 0);
 #elif defined(GEODE_IS_ARM_MAC)
-    ::_exit(0);   // Geode refuses its own exit inside a level on macOS (loader/src/platform/mac/util.mm), and a session ends inside one
+    // Reached only by test runs (cfg quitwhendone), never by playing. Geode refuses its own exit inside a level on macOS (loader/src/platform/mac/util.mm),
+    // and a session ends inside one. _exit skips the game's shutdown code, so nothing is saved on the way out.
+    ::_exit(0);
 #else
     geode::utils::game::exit(false);
 #endif

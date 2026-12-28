@@ -18,6 +18,10 @@ namespace gdsolver::exeguard {
 #if defined(GEODE_IS_ARM_MAC)
 namespace {
 // Is the image at the game's base the one the addresses were read from?
+//
+// Every Mach-O binary carries an LC_UUID, a 16-byte number the linker gives each build, so it tells two builds of the same game version apart. It is one
+// of the "load commands", variable-length records that follow the file header: walk them (each says its own size) until the UUID turns up, and compare.
+// Anything unexpected -- no header, no UUID -- counts as "not our build", which leaves the mod off.
 bool macImageOk() {
     const auto* h = reinterpret_cast<const mach_header_64*>(geode::base::get());
     if (!h || h->magic != MH_MAGIC_64) return false;
@@ -60,6 +64,7 @@ const Verdict& verdict() {
             });
         }
 #elif GDSOLVER_EXE_GUARD && defined(GEODE_IS_ARM_MAC)
+        // No list of builds as on Windows: one build is supported, and it either is that one or it is not.
         r.guarded = true;
         r.match = macImageOk();
 #endif

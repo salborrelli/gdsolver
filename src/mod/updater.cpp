@@ -4,6 +4,10 @@
 #if defined(GEODE_IS_MACOS)
 // The Mac port never checks for, downloads or installs anything: new versions come from Geode or are installed by hand.
 // Only the name of the build in use is worked out here, for the menu's corner and the overlay.
+//
+// The functions are the ones updater.hpp declares, because the menu and the overlay call them on every platform. The ones about updates do nothing and answer
+// "nothing to offer", so the menu never shows an Update button. Upstream's updater is the #else half of this file, kept unchanged so that its later versions
+// can be merged; none of it is compiled on the Mac.
 #include <CommonCrypto/CommonDigest.h>
 #include <Geode/Geode.hpp>
 
@@ -24,6 +28,8 @@ std::atomic<bool> g_idReady{false};
 std::string g_id;   // the first 8 hex digits of the file's SHA-256 (written before g_idReady)
 }  // namespace
 
+// The SHA-256 of the installed .geode, worked out once and off the main thread, since the file is several MB. It only reads the file: the first 8 digits
+// tell two builds of the same version apart in a bug report.
 void startHash() {
     static bool s_started = false;
     if (s_started) return;
@@ -53,6 +59,7 @@ std::string hudVersion() {
     std::string s = Mod::get()->getVersion().toVString();
     return g_idReady.load() ? s + " (" + g_id + ")" : s;
 }
+// From here on: no updates on the Mac.
 State state() { return State::Idle; }
 std::string latestVersion() { return {}; }
 std::string availableText() { return {}; }

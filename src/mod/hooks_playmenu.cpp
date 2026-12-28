@@ -1464,19 +1464,26 @@ inline void run(int stars, bool zero27d) {
 // Diagnostic, cfg `uishow=button:page|info|edit`: the game's own level screen is opened (cfg level, a main level's objects) and its real play button
 // activated, so the press takes the way a click does, handler and hook included. The result lines say whether the menu came up; with cfg `uimode`
 // 1 or 2 its Start is then pressed in that mode.
+//
+// Why it exists: the automatic runs start levels directly and never touch a play button. A wrong address for LevelPage::onPlay in the bindings therefore went
+// unnoticed by them, while a player pressing the button got no menu. It runs only when autorun.cfg asks for it.
 namespace buttontest {
+// Calls f on n and on every node below it.
 template <class F>
 void walk(CCNode* n, F&& f) {
     if (!n) return;
     f(n);
     if (auto* kids = n->getChildren()) for (auto* c : CCArrayExt<CCNode*>(kids)) walk(c, f);
 }
+// Runs f on the game's main thread after ms milliseconds. The waiting is done on a thread of its own, so the game keeps drawing; cocos2d objects may only be
+// touched on the main thread, hence the hand-over.
 template <class F>
 void later(int ms, F f) {
     std::thread([ms, f] { std::this_thread::sleep_for(std::chrono::milliseconds(ms)); Loader::get()->queueInMainThread(f); }).detach();
 }
 inline void run(const std::string& what) {
     const int id = (int)g_cfg.levelId;
+    // 1. Open the screen: "page" is the main-level wheel; "info" and "edit" are the pages of an online and of a created level, given a main level's objects.
     CCScene* scene = nullptr;
     if (what == "page") scene = LevelSelectLayer::scene(id - 1);
     else {
@@ -1488,6 +1495,7 @@ inline void run(const std::string& what) {
         scene = what == "edit" ? EditLevelLayer::scene(level) : LevelInfoLayer::scene(level, false);
     }
     CCDirector::sharedDirector()->replaceScene(scene);
+    // 2. Once the screen has come in, find its play button and press it. The wheel keeps neighbouring pages alive too, so the page must be the asked level's.
     later(3000, [what, id] {
         CCMenuItemSpriteExtra* button = nullptr;
         walk(CCDirector::sharedDirector()->getRunningScene(), [&](CCNode* n) {
@@ -1500,6 +1508,7 @@ inline void run(const std::string& what) {
         });
         if (!button) { writeResult("button " + what + ": no play button found"); return; }
         button->activate();
+        // 3. Say whether our menu opened. "a level was started" beside "NOT up" is the failure this test is for: the press went past the mod.
         later(1000, [what] {
             playmenu::Popup* menu = nullptr;
             walk(CCDirector::sharedDirector()->getRunningScene(), [&](CCNode* n) { if (auto* p = typeinfo_cast<playmenu::Popup*>(n)) menu = p; });

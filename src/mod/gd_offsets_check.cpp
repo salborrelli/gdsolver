@@ -107,6 +107,10 @@ static_assert(sizeof(GJEffectManager) == 0x678);
 
 #if defined(GDSOLVER_MAC_ARM64)
 // macOS arm64 (2.2091, exe_guard.hpp kMacName): the number each class's own create() hands operator new, and fields read off the game's code.
+//
+// Why: on the Mac the offsets come from the bindings' class layouts (gd_offsets.hpp), so they are only as right as those layouts. The game itself says how big
+// each object is when it allocates one, and that number is held against sizeof() here. If a bindings update moves a member, the build stops at one of these
+// lines rather than producing a mod that reads the wrong memory. The address is where the number stands in the game's code.
 static_assert(sizeof(GJGameLevel) == 0x740);        // create m1 0x4955ec
 static_assert(sizeof(PlayerObject) == 0xbf0);       // 0x3658dc
 static_assert(sizeof(GameObject) == 0x548);         // 0x5a6958

@@ -8,6 +8,10 @@ addresses were read from the arm64 half of the executable. On any other build of
 
 ## Where the code differs from upstream
 
+The solver itself is upstream's. The Mac code sits beside it behind `GEODE_IS_ARM_MAC`, `GEODE_IS_MACOS` or `GDSOLVER_MAC_ARM64`, so searching for those three
+names finds nearly all of it, and `git diff b177d75 -- src` shows every line. Good places to start: `gd_offsets.hpp` (how the addresses are written down),
+`exe_guard.cpp` (why the mod stays off on another build) and `hooks_system.cpp` (what is held back while the bot plays).
+
 - `gd_offsets.hpp`: no raw member offsets on macOS. Each is `offsetof` of the bindings' member; `gd_offsets_check.cpp` holds the layout to the class
   sizes the game's own `create()` functions allocate and to fields read off its code.
 - `gd_offsets.hpp`, `gd_globals.hpp`: five global addresses, each with the function it was found in.

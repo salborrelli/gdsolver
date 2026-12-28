@@ -46,6 +46,7 @@ inline bool androidCodeOk() {
 // The counter, or null where this build does not know it.
 inline int* counter() {
     if (gdoff::kGlobalUidCounter == 0) return nullptr;
+    // A raw address is right for one build only. Windows and macOS ask the build check (exe_guard.hpp); android64 looks at the code itself.
 #if defined(GEODE_IS_WINDOWS) || defined(GEODE_IS_ARM_MAC)
     if (!gdsolver::exeguard::allowed()) return nullptr;
 #else

@@ -21,11 +21,14 @@ namespace qolcompat {
 inline std::vector<geode::Hook*> g_off;   // the hooks this turned off, and only those
 
 // Called as a PlayLayer is made, once it is known whether a session drives it. Returns a line for result.txt, empty when nothing changed.
+//   driving = true    the bot plays this layer: turn the seven off, and remember which ones this call turned off
+//   driving = false   a person plays it: turn exactly those back on (a hook QOLMod itself had off is never in the list, so it stays off)
+// A hook that cannot be switched is counted and said; it is not an error the solve stops for.
 inline std::string apply(bool driving) {
     static constexpr std::array<std::string_view, 7> kNames = {
         "GJBaseGameLayer::canBeActivatedByPlayer", "GJBaseGameLayer::activateSFXTrigger", "GJBaseGameLayer::activateSongEditTrigger",
         "PlayLayer::playEndAnimationToPos", "EffectGameObject::triggerObject", "GameObject::playShineEffect", "HardStreak::addPoint"};
-    if (driving == !g_off.empty()) return {};
+    if (driving == !g_off.empty()) return {};   // already as it should be: a solve builds many layers in a row
     if (!driving) {
         size_t failed = 0;
         for (auto* h : g_off) if (h->enable().isErr()) ++failed;

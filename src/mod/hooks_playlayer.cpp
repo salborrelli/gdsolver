@@ -231,7 +231,9 @@ class $modify(PlayLayer) {
             reverseSyncForLevel(level);   // after the session reset: the menu's route sets what the cfg route's level entry sets
             attemptAutoForLevel(level);
         }
-        if (const std::string q = qolcompat::apply(g_started && !g_sessionOver); !q.empty()) { log::info("{}", q); writeResult(q); }   // before the layer is built
+        // QOLMod's trajectory hooks: off for a level the bot plays, back on for one a person plays (why: qolmod_compat.hpp). Asked here, before the
+        // layer is built, so that the game's own set-up code already runs with the right ones.
+        if (const std::string q = qolcompat::apply(g_started && !g_sessionOver); !q.empty()) { log::info("{}", q); writeResult(q); }
         // Sample the level's own record before it has run a tick, so the session-end line can
         // state whether anything was written into it (see progressDiff). A level a slice swap
         // brings in (level_slice.hpp) is not sampled: the record the line speaks for stays the

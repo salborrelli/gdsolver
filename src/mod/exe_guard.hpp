@@ -50,6 +50,8 @@ inline constexpr Build kBuilds[] = {
 #endif
 
 #if defined(GEODE_IS_ARM_MAC)
+// The one supported Mac build. To read the UUID of another: `dwarfdump --uuid "Geometry Dash"` (the arm64 line). Changing it is not enough to support that
+// build: the raw addresses (the GDSOLVER_MAC_ARM64 parts of gd_offsets.hpp and gd_globals.hpp, kStoreUserCoinRva in hooks_system.cpp) must be found again first.
 inline constexpr std::uint8_t kMacUuid[16] = {0x29, 0x06, 0xA3, 0x9D, 0x2B, 0x5E, 0x39, 0x3C, 0xAB, 0xD8, 0x3C, 0x08, 0xF2, 0x54, 0x74, 0x55};
 inline constexpr const char* kMacName = "2.209 for macOS arm64, Steam build 26002420";
 #endif

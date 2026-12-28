@@ -402,7 +402,9 @@ class $modify(PlayerObject) {
         writeResult(b);
     }
 
-#if !defined(GEODE_IS_ARM_MAC)   // macOS: the bindings have no m1 address for postCollision; this hook only brackets the cfg traces (sticktrace, postcol)
+    // Not hooked on macOS: the bindings have no m1 address for postCollision. Nothing a player sees is lost: the hook only marks where the function begins and
+    // ends for two developer traces (cfg sticktrace and postcol).
+#if !defined(GEODE_IS_ARM_MAC)
     void postCollision(float dt, bool betweenSteps) {
         auto* l = GJBaseGameLayer::get();
         const bool isP1 = l && this == l->m_player1;

@@ -110,6 +110,12 @@
 // macOS arm64: no raw member offsets. A member is offsetof() of the 2.2091 bindings, as the Mac compiler lays them out; the globals were found in the
 // game's own code (2.209, Steam build 26002420, LC_UUID 2906A39D-2B5E-393C-ABD8-3C08F2547455, which exe_guard.hpp checks). A GDOFF without a
 // macOS value beside it does not compile.
+//
+// How to read the macOS parts of this file, gd_globals.hpp and gd_offsets_check.cpp:
+//   GDOFF(...) / GD_WIN_LITERAL(...)   upstream's Windows and Android numbers. Here they expand to a name that is declared nowhere, on purpose: a use that was
+//                                      forgotten in the port stops the build instead of reading the wrong bytes.
+//   #ifdef GDSOLVER_MAC_ARM64          the macOS value of the constant whose other platforms' values follow in the #else.
+//   "m1 0x..."                         where to look in a disassembler: an address in the arm64 half of the executable, counted from the image's base.
 #define GDOFF(win, win209, android64) static_assert_no_macos_value
 #define GD_WIN_LITERAL(win, win209, android64) static_assert_no_macos_value
 #define GDSOLVER_MAC_ARM64 1
@@ -130,7 +136,7 @@ inline constexpr std::size_t kGameState = offsetof(GJBaseGameLayer, m_gameState)
 // ---- GJBaseGameLayer (m_gameState is embedded at +0x1a8 on both) ----
 inline constexpr std::size_t kLayerCameraZoom = GDOFF_STATE(m_cameraZoom);        // m_gameState.m_cameraZoom
 inline constexpr std::size_t kLayerCameraOffsetY = GDOFF_STATE(m_cameraOffset) + offsetof(cocos2d::CCPoint, y);     // m_gameState.m_cameraOffset.y
-#ifdef GDSOLVER_MAC_ARM64
+#ifdef GDSOLVER_MAC_ARM64   // a member the bindings name, so the compiler can work the number out
 inline constexpr std::size_t kLayerUnkPoint17Y = GDOFF_STATE(m_staticCameraActive) + offsetof(cocos2d::CCPoint, y);
 #else
 inline constexpr std::size_t kLayerUnkPoint17Y = GDOFF(0x23c, 0x23c, 0x23c);       // m_gameState.m_staticCameraActive.y (the bindings' name for the point the band code reads)
@@ -245,7 +251,7 @@ inline constexpr std::size_t kObjUniqueID = offsetof(GameObject, m_uniqueID);   
 // (2.2081 0x18de5b / 0x18de6c, 2.209 0x28880d, 2.209 hotfix 0x28ae7d) and GJBaseGameLayer's constructor-side reset (GameObject::resetMID) stores 10 into it
 // (0x206f5e / 0x30cebe). Found by the executable's own code in all three Windows builds. android64 (libcocos2dcpp.so 2.2091, from the library base): the int GameObject::
 // assignUniqueID loads, stores at +0x394 (m_uniqueID) and +0x34, and increments; GameObject::resetMID stores 10 into it; no other code touches it.
-#ifdef GDSOLVER_MAC_ARM64
+#ifdef GDSOLVER_MAC_ARM64   // a global variable of the game, not a member: no binding knows it, so it is an address found in the code named beside it
 inline constexpr std::size_t kGlobalUidCounter = 0xacd9d8;   // GameObject::assignUniqueID (m1 0x5a6c20) loads, stores at +0x394 and +0x34, increments; resetMID (0x5a639c) stores 10
 #else
 inline constexpr std::size_t kGlobalUidCounter = GDOFF(0x6ba158, GD209(0x8f9470, 0x8fe470), 0x1548018);

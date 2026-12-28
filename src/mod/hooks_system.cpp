@@ -342,6 +342,9 @@ class $modify(PlatformToolbox) {
 // GameStatsManager::storeUserCoin has no m1 address in the bindings. It is the function between hasUserCoin (0x2f600) and storePendingUserCoin (0x2f7f4), the
 // order the Intel half of the same executable has: it writes m_verifiedUserCoins (+0x268, the dictionary hasUserCoin reads) through the call
 // storeSecretCoin ends in. The address is one build's, so the hook is made only on that build (exe_guard.hpp).
+//
+// It is still an ordinary Geode hook (Mod::hook), made by address because $modify needs one from the bindings. What it does is what upstream's $modify version
+// does: while the bot plays, a collected user coin is counted as blocked and not stored; otherwise the call goes on to the game.
 namespace {
 constexpr std::uintptr_t kStoreUserCoinRva = 0x2f6f4;
 using StoreUserCoinFn = void (*)(GameStatsManager*, char const*);

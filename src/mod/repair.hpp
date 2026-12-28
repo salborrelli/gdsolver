@@ -8369,6 +8369,8 @@ inline void start(GJBaseGameLayer* l) {
         // to this one as its own. Within a session the reuse is wanted; a new run starts without any.
         {
             std::error_code ec;
+            // The names are collected first and removed after, so the folder does not change while it is being read; increment(ec) reports an error where a
+            // range-for would throw.
             std::vector<std::filesystem::path> old;
             for (std::filesystem::directory_iterator it(DATA_DIR, ec), end; !ec && it != end; it.increment(ec))
                 if (it->path().filename().string().rfind("dp_camtrack_", 0) == 0) old.push_back(it->path());

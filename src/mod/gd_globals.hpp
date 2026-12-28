@@ -10,6 +10,8 @@
 #include <cstdint>
 
 // (inside namespace gdoff, from gd_offsets.hpp)
+// macOS: three addresses, each with the game function it was read from ("m1", see gd_offsets.hpp). They hold the state of the game's random
+// numbers, which has to be the same on every attempt for a solution found once to be replayed.
 #ifdef GDSOLVER_MAC_ARM64
 inline constexpr std::uintptr_t kSeedTriggerRva = 0xad19f0;   // GameToolbox::fast_srand (m1 0x44d2a0) stores it, fast_rand (0x44d2b8) steps it
 #else

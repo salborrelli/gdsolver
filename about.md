@@ -78,8 +78,16 @@ solution however it was found. Platformer levels are refused: the search has no
 steering input to choose.
 
 This version is for GD 2.209 (2.2091) from Steam on Apple silicon, with Geode 6.0.0 or newer; on another build of the game it
-stays off and says so on screen. On the Mac, the 22 official levels have been solved without coins. The other results above are
+stays off and says so on screen. On the Mac, the 22 official levels have been solved without coins and with all three. The other results above are
 the original project's, measured on Windows; on another platform the same level can be solved differently and take a different time.
+
+## Beside other mods
+
+**QOLMod:** while the bot plays, seven hooks of QOLMod's Show Trajectory feature are turned off, because one of them can crash the game when a
+level is replaced during a solve. They are turned back on at the next level you enter yourself, and none of QOLMod's settings are changed. Keep Show
+Trajectory, and any hack that changes speed or physics, off while solving.
+
+The mod itself uses no network connection.
 
 ## Nothing is recorded while it drives
 

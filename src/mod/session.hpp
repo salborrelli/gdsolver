@@ -1206,7 +1206,7 @@ inline bool loadCfgKeys1(const std::string& key, const std::string& val) {
     else if (key == "framedt") cfgNum(key, val, g_cfg.framedt);
     else if (key == "slowmo") g_slowmo = std::max(1.f, cfgNumOr(key, val, g_slowmo));
     else if (key == "blockinput") g_cfg.blockInput = (val == "1");
-    else if (key == "progblock") g_cfg.progressBlock = (val == "1");
+    else if (key == "progblock") g_cfg.progressBlock = (val == "1") || !testInstrumentAvailable(key);   // off in a test build only
     else if (key == "fastdt") cfgNum(key, val, g_cfg.fastdt);
     else if (key == "fastloops") cfgNum(key, val, g_cfg.fastloops);
     else if (key == "skiprender") g_cfg.skipRender = (val == "1");
@@ -1529,8 +1529,9 @@ inline bool loadCfgKeys3(const std::string& key, const std::string& val, int& in
     else if (key == "heapcheck") cfgNum(key, val, g_heapCheckEvery);
     // The record gate's layers (record_gate.hpp). A chain of their own: the one above was at the
     // compiler's limit when these were added (see the note below).
-    if (key == "netblock") g_cfg.netBlock = (val == "1");
-    else if (key == "saveblock") g_cfg.saveBlock = (val == "1");
+    // Like progblock, they can be switched off in a test build only: in a release the cfg file cannot open the gate.
+    if (key == "netblock") g_cfg.netBlock = (val == "1") || !testInstrumentAvailable(key);
+    else if (key == "saveblock") g_cfg.saveBlock = (val == "1") || !testInstrumentAvailable(key);
     else if (key == "memaudit") g_cfg.memAudit = (val == "1");
     else if (key == "nettest") g_cfg.netTest = (val == "1");
     else if (key == "savetest") g_cfg.saveTest = (val == "1");

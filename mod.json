@@ -5,7 +5,7 @@
 	},
 	"id": "gdsolver-mac.solver",
 	"name": "GD Solver (Mac)",
-	"version": "v0.10.1",
+	"version": "v0.10.2",
 	"developers": ["salborrelli", "gdsolver"],
 	"description": "Unofficial Mac port of gdsolver: automatically finds an input sequence that clears a level, with the game itself as the verifier.",
 	"tags": ["gameplay", "utility", "offline", "cheat"],

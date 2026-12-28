@@ -42,6 +42,8 @@ Kept as upstream has them: while the bot drives, the level's record, achievement
 replays carry the bot label. As on Android, two Windows-only hooks have no counterpart (`GJGameLevel::rollSession`, `GDFileWriter::writeAtomic`): the first
 one's fields are put back afterwards, and the second writes platformer saves, a mode the solver does not play.
 
+The cfg keys `progblock`, `netblock` and `saveblock` can switch these off only in a build made with `GDSOLVER_TEST_INSTRUMENTS`.
+
 ## What is not there
 
 - The loading window during a section search, and the diagnostics that read Windows byte offsets.

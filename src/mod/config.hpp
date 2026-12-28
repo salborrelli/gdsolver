@@ -137,7 +137,7 @@ struct Config {
     // coins have no such switch and are blocked unconditionally.
     bool progressBlock = true;
     // cfg `netblock` / `saveblock` / `memaudit`: the three layers under the function-level gate
-    // (see record_gate.hpp). All ON by default and meant to stay on; each is a switch only so a
+    // (see record_gate.hpp). All ON by default and meant to stay on (progblock, netblock and saveblock: always on without GDSOLVER_TEST_INSTRUMENTS); each is a switch only so a
     // test can show the layer is not vacuous (a request let through, a save let through, an
     // audit that fires). `nettest=1` makes the session send one harmless request to a closed
     // local port, to show the network layer catches a real call.

@@ -35,10 +35,10 @@ this is a tool for research and for watching levels being solved, not for faking
 
 On one Mac (M2, macOS 27.2, GD 2.209, Geode 6.2.0):
 
-- All 22 official levels were solved from scratch, with QOLMod 3.0.0-beta.7 installed, and no level record changed.
+- All 22 official levels were solved from scratch, both without coins and with all three, with QOLMod 3.0.0-beta.7 installed, and no level record changed.
 - The play menu opens from the main levels, online level pages and your own created levels.
 
-**Not tested yet:** coins mode, custom levels, other Macs. Platformer levels are not supported, as in the original.
+**Not tested yet:** custom levels, other Macs. Platformer levels are not supported, as in the original.
 
 With QOLMod, keep Show Trajectory and any hack that changes speed or physics off while solving.
 

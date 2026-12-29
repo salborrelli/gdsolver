@@ -358,4 +358,23 @@ $execute {
     auto res = Mod::get()->hook(reinterpret_cast<void*>(geode::base::get() + kStoreUserCoinRva), &storeUserCoinMac, "GameStatsManager::storeUserCoin");
     if (res.isErr()) log::error("record gate: hooking GameStatsManager::storeUserCoin failed: {}", res.unwrapErr());
 }
+
+// GJGameLevel::rollSession has no m1 address in the bindings either (only Windows has one). It is the function PlayLayer::resetLevel calls at m1 0x82688 with the
+// level, time(0) and the gap in seconds (game variable 0198 in minutes, 1800 s when unset), its one caller, as on Windows: when the level was last played longer
+// ago than the gap, it moves the player's finished session (k136, k142) into the session log (k146) and stamps a new start (k138, k139).
+//
+// Same gate as the Windows hook above: held while the bot drives, so a run leaves those keys alone, and done at the player's own next reset.
+namespace {
+constexpr std::uintptr_t kRollSessionRva = 0x4d83e8;
+using RollSessionFn = void (*)(GJGameLevel*, int, int);
+void rollSessionMac(GJGameLevel* self, int now, int gapSeconds) {
+    if (timeBlockActive()) { ++g_rolloverSkipped; return; }
+    reinterpret_cast<RollSessionFn>(geode::base::get() + kRollSessionRva)(self, now, gapSeconds);
+}
+}  // namespace
+$execute {
+    if (!gdsolver::exeguard::allowed()) return;
+    auto res = Mod::get()->hook(reinterpret_cast<void*>(geode::base::get() + kRollSessionRva), &rollSessionMac, "GJGameLevel::rollSession");
+    if (res.isErr()) log::error("record gate: hooking GJGameLevel::rollSession failed: {}", res.unwrapErr());
+}
 #endif

@@ -1,6 +1,7 @@
 # v0.10.2 (Mac)
 
  * The protection of your records can no longer be switched off by the settings file meant for tests.
+ * A bot run on a level you last played a while ago no longer files away your last play session or changes its start time.
  * This page now lists the Mac version's own changes only, and the about page says how the mod works beside QOLMod.
 
 # v0.10.1 (Mac)

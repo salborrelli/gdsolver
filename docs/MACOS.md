@@ -43,8 +43,9 @@ Leave QOLMod's Show Trajectory, and any hack that changes physics or speed, off 
 ## The safety parts
 
 Kept as upstream has them: while the bot drives, the level's record, achievements, statistics, coins, save writes and network requests are held, and
-replays carry the bot label. As on Android, two Windows-only hooks have no counterpart (`GJGameLevel::rollSession`, `GDFileWriter::writeAtomic`): the first
-one's fields are put back afterwards, and the second writes platformer saves, a mode the solver does not play.
+replays carry the bot label. `GJGameLevel::rollSession`, which files away the player's last play session when a level is entered after a break, has no Mac
+address in the bindings, so it is hooked by address (m1 0x4d83e8, `hooks_system.cpp`). As on Android, one Windows-only hook has no counterpart
+(`GDFileWriter::writeAtomic`): it writes platformer saves, a mode the solver does not play.
 
 The cfg keys `progblock`, `netblock` and `saveblock` can switch these off only in a build made with `GDSOLVER_TEST_INSTRUMENTS`.
 
